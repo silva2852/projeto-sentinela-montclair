@@ -1,0 +1,493 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triagem - Hospital Montclair</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+  .btn-tv {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 8px;
+  }
+  .btn-tv:hover { background: #1e7e34; }
+
+  .pacientes-fila {
+    margin-bottom: 30px;
+    background: #f0f4ff;
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid #d0d8f0;
+  }
+  .pacientes-fila h3 {
+    margin-top: 0;
+    color: #333;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pacientes-fila h3 span {
+    font-size: 13px;
+    font-weight: normal;
+    color: #666;
+  }
+  .fila-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: white;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border: 1px solid #dce4ff;
+  }
+  .fila-item strong { font-size: 15px; }
+  .fila-item small { color: #888; font-size: 12px; }
+
+  .btn-abrir-tv {
+    display: inline-block;
+    background: #17a2b8;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-abrir-tv:hover { background: #117a8b; }
+
+  .analise-risco {
+    margin: 15px 0;
+    padding: 16px;
+    border-radius: 8px;
+    border: 2px solid #ccc;
+    background: #f8f9fa;
+  }
+  .analise-risco h4 {
+    margin: 0 0 8px;
+  }
+  .analise-risco p {
+    margin: 6px 0;
+  }
+  .risco-vermelho {
+    background: #ffe5e5;
+    border-color: #dc3545;
+    color: #842029;
+  }
+  .risco-amarelo {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #664d03;
+  }
+  .risco-verde {
+    background: #e2f5e9;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .risco-pendente {
+    background: #f1f3f5;
+    border-color: #adb5bd;
+    color: #343a40;
+  }
+  .aviso-medico {
+    font-size: 13px;
+    color: #555;
+    background: #f8f9fa;
+    padding: 10px;
+    border-left: 4px solid #17a2b8;
+    margin: 12px 0;
+  }
+  .btn-salvar-triagem {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .fila-item {
+      align-items: flex-start;
+    }
+    .btn-tv {
+      margin-left: 0;
+    }
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+    <h2 style="margin:0;">Triagem | Hospital Montclair</h2>
+    <button class="btn-abrir-tv"
+      onclick="window.open('tv.html','_blank')">
+      📺 Abrir Tela da TV
+    </button>
+  </div>
+
+  <div class="pacientes-fila">
+    <h3>
+      Pacientes Cadastrados no Atendimento
+      <span>Clique em "Chamar na TV" para chamar ao guichê</span>
+    </h3>
+
+    <div id="fila-pacientes">
+      <p style="color:#888; text-align:center;">Carregando...</p>
+    </div>
+
+    <button onclick="carregarPacientes()"
+      style="margin-top:8px; background:#6c757d; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; font-size:13px;">
+      🔄 Atualizar lista
+    </button>
+  </div>
+
+  <hr>
+
+  <h3>Formulário de Triagem</h3>
+
+  <label for="nome">Nome do paciente</label>
+  <input id="nome" placeholder="Nome do paciente" autocomplete="off">
+
+  <label for="sintoma">Sintoma principal</label>
+  <select id="sintoma">
+    <option value="">Selecione o sintoma</option>
+    <option value="dor_leve">Dor leve</option>
+    <option value="resfriado">Resfriado</option>
+    <option value="coriza">Coriza</option>
+    <option value="tosse">Tosse</option>
+    <option value="febre">Febre</option>
+    <option value="vomito">Vômito</option>
+    <option value="diarreia">Diarreia</option>
+    <option value="falta_ar_moderada">Falta de ar moderada</option>
+    <option value="falta_ar_grave">Falta de ar grave</option>
+    <option value="infarto">Suspeita de infarto</option>
+    <option value="avc">Suspeita de AVC</option>
+    <option value="convulsao">Convulsão</option>
+    <option value="hemorragia">Hemorragia</option>
+  </select>
+
+  <label for="temp">Temperatura (°C)</label>
+  <input id="temp" type="number" min="30" max="45"
+    step="0.1" placeholder="Ex.: 37.5">
+
+  <label for="alergia">Alergias</label>
+  <input id="alergia" placeholder="Alergias conhecidas ou nenhuma informada">
+
+  <label for="observacao">Observações</label>
+  <textarea id="observacao"
+    placeholder="Descreva os sintomas relatados pelo paciente"></textarea>
+
+  <div class="aviso-medico">
+    <strong>Atenção:</strong> esta análise é demonstrativa e baseada em regras
+    simples. Não realiza diagnóstico e não substitui protocolos clínicos
+    nem a avaliação de um profissional de saúde.
+  </div>
+
+  <div id="analise-risco" class="analise-risco risco-pendente"
+       aria-live="polite">
+    <h4>🤖 Análise automática de risco</h4>
+    <p>Preencha o sintoma para visualizar a classificação preliminar.</p>
+  </div>
+
+  <div id="resultado" aria-live="polite"></div>
+
+  <button class="btn-salvar-triagem" id="btn-salvar"
+    onclick="salvar()">
+    Salvar Triagem
+  </button>
+
+</div>
+
+<script>
+let classificacaoAtual = null;
+
+const campoNome = document.getElementById("nome");
+const campoSintoma = document.getElementById("sintoma");
+const campoTemperatura = document.getElementById("temp");
+const campoAlergia = document.getElementById("alergia");
+const campoObservacao = document.getElementById("observacao");
+const painelRisco = document.getElementById("analise-risco");
+
+// Regras demonstrativas, não adequadas para orientar atendimento real.
+function classificarRisco(sintoma, temperatura) {
+  const vermelhos = [
+    "infarto",
+    "avc",
+    "convulsao",
+    "hemorragia",
+    "falta_ar_grave"
+  ];
+
+  const amarelos = [
+    "febre",
+    "vomito",
+    "diarreia",
+    "falta_ar_moderada"
+  ];
+
+  if (!sintoma) {
+    return {
+      nivel: null,
+      titulo: "Aguardando informações",
+      motivo: "Selecione o sintoma principal."
+    };
+  }
+
+  // Temperatura muito elevada sinaliza necessidade de avaliação,
+  // mas a temperatura isolada não determina a gravidade clínica.
+  if (temperatura !== null && temperatura >= 39) {
+    return {
+      nivel: "vermelho",
+      titulo: "RISCO ALTO — avaliação imediata",
+      motivo: "Temperatura informada de 39 °C ou mais. É necessária avaliação profissional imediata."
+    };
+  }
+
+  if (vermelhos.includes(sintoma)) {
+    return {
+      nivel: "vermelho",
+      titulo: "RISCO ALTO — sinal de alerta",
+      motivo: "O sintoma selecionado pode indicar uma emergência e requer avaliação imediata."
+    };
+  }
+
+  if (amarelos.includes(sintoma)) {
+    return {
+      nivel: "amarelo",
+      titulo: "RISCO INTERMEDIÁRIO — requer avaliação rápida",
+      motivo: "O sintoma selecionado precisa ser avaliado por um profissional."
+    };
+  }
+
+  return {
+    nivel: "verde",
+    titulo: "RISCO INICIALMENTE BAIXO — confirmar na avaliação",
+    motivo: "Nenhum dos sinais de alerta configurados foi identificado pelo sistema. Isso não descarta uma condição grave."
+  };
+}
+
+function analisarTriagem() {
+  const sintoma = campoSintoma.value;
+  const valorTemperatura = campoTemperatura.value.trim();
+
+  const temperatura = valorTemperatura === ""
+    ? null
+    : Number(valorTemperatura);
+
+  if (
+    valorTemperatura !== "" &&
+    (!Number.isFinite(temperatura) || temperatura < 30 || temperatura > 45)
+  ) {
+    classificacaoAtual = null;
+    painelRisco.className = "analise-risco risco-pendente";
+    painelRisco.innerHTML = `
+      <h4>🤖 Análise automática de risco</h4>
+      <p>Confira a temperatura informada. Utilize um valor entre 30 e 45 °C.</p>
+    `;
+    return;
+  }
+
+  classificacaoAtual = classificarRisco(sintoma, temperatura);
+
+  const nivel = classificacaoAtual.nivel;
+  const classe = nivel ? "risco-" + nivel : "risco-pendente";
+
+  painelRisco.className = "analise-risco " + classe;
+
+  const icone = nivel === "vermelho"
+    ? "🔴"
+    : nivel === "amarelo"
+      ? "🟡"
+      : nivel === "verde"
+        ? "🟢"
+        : "🤖";
+
+  painelRisco.replaceChildren();
+
+  const titulo = document.createElement("h4");
+  titulo.textContent = icone + " " + classificacaoAtual.titulo;
+
+  const motivo = document.createElement("p");
+  motivo.textContent = classificacaoAtual.motivo;
+
+  const nota = document.createElement("p");
+  nota.textContent =
+    "Classificação preliminar automática. A avaliação profissional é indispensável.";
+
+  painelRisco.append(titulo, motivo, nota);
+}
+
+// Atualiza a análise automaticamente ao preencher os campos.
+campoSintoma.addEventListener("change", analisarTriagem);
+campoTemperatura.addEventListener("input", analisarTriagem);
+
+async function carregarPacientes() {
+  const div = document.getElementById("fila-pacientes");
+
+  try {
+    const resposta = await fetch("/pacientes");
+
+    if (!resposta.ok) {
+      throw new Error("Não foi possível consultar os pacientes.");
+    }
+
+    const pacientes = await resposta.json();
+    const fila = pacientes.filter(p => p.status === "triagem");
+
+    div.replaceChildren();
+
+    if (fila.length === 0) {
+      const mensagem = document.createElement("p");
+      mensagem.style.cssText = "color:#888;text-align:center;";
+      mensagem.textContent = "Nenhum paciente aguardando.";
+      div.appendChild(mensagem);
+      return;
+    }
+
+    fila.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "fila-item";
+
+      const informacoes = document.createElement("div");
+      const nome = document.createElement("strong");
+      nome.textContent = p.nome || "Paciente sem nome";
+
+      const detalhes = document.createElement("small");
+      detalhes.textContent =
+        "CPF: " + (p.cpf || "—") + " | Tipo: " + (p.tipo || "—");
+
+      informacoes.append(nome, document.createElement("br"), detalhes);
+
+      const botao = document.createElement("button");
+      botao.className = "btn-tv";
+      botao.textContent = "📺 Chamar na TV";
+      botao.addEventListener("click", () => chamarNaTV(p.nome));
+
+      item.append(informacoes, botao);
+      div.appendChild(item);
+    });
+  } catch (erro) {
+    div.textContent = "Erro ao carregar pacientes. Tente atualizar a lista.";
+  }
+}
+
+async function chamarNaTV(nome) {
+  try {
+    const resposta = await fetch("/tv/chamar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        localTipo: "GUICHÊ",
+        localNumero: "01",
+        paciente: nome
+      })
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Falha ao chamar paciente.");
+    }
+
+    alert("✅ " + nome + " foi chamado na TV para o Guichê 01!");
+  } catch (erro) {
+    alert("Não foi possível chamar o paciente na TV. Verifique o servidor.");
+  }
+}
+
+async function salvar() {
+  const nome = campoNome.value.trim();
+  const sintoma = campoSintoma.value;
+  const valorTemperatura = campoTemperatura.value.trim();
+  const temperatura = valorTemperatura === ""
+    ? null
+    : Number(valorTemperatura);
+  const alergia = campoAlergia.value.trim();
+  const observacao = campoObservacao.value.trim();
+
+  if (!nome || !sintoma) {
+    alert("Informe o nome do paciente e selecione o sintoma.");
+    return;
+  }
+
+  if (
+    valorTemperatura !== "" &&
+    (!Number.isFinite(temperatura) || temperatura < 30 || temperatura > 45)
+  ) {
+    alert("Informe uma temperatura válida entre 30 e 45 °C.");
+    return;
+  }
+
+  analisarTriagem();
+
+  if (!classificacaoAtual || !classificacaoAtual.nivel) {
+    alert("Confira os dados antes de salvar a triagem.");
+    return;
+  }
+
+  const risco = classificacaoAtual.nivel;
+  const botao = document.getElementById("btn-salvar");
+  botao.disabled = true;
+  botao.textContent = "Salvando...";
+
+  try {
+    const resposta = await fetch("/triagem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nome,
+        sintoma,
+        temperatura,
+        alergia,
+        observacao,
+        risco
+      })
+    });
+
+    const data = await resposta.json().catch(() => ({}));
+
+    if (!resposta.ok) {
+      throw new Error(data.erro || "Não foi possível salvar a triagem.");
+    }
+
+    const resultado = document.getElementById("resultado");
+    resultado.className = "risco-" + risco;
+    resultado.textContent =
+      "Triagem salva. Classificação automática: " +
+      risco.toUpperCase() + ".";
+
+    alert("Triagem salva com sucesso!");
+
+    campoNome.value = "";
+    campoSintoma.value = "";
+    campoTemperatura.value = "";
+    campoAlergia.value = "";
+    campoObservacao.value = "";
+
+    analisarTriagem();
+    carregarPacientes();
+  } catch (erro) {
+    alert("Erro ao salvar a triagem: " + erro.message);
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Salvar Triagem";
+  }
+}
+
+// Inicialização da página.
+analisarTriagem();
+carregarPacientes();
+setInterval(carregarPacientes, 10000);
+</script>
+
+</body>
+</html>
